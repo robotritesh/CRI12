@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link id="app-favicon-png" rel="alternate icon" type="image/png" href="/hero.png?v=3" />
+  <link id="app-shortcut-icon" rel="shortcut icon" type="image/png" href="/hero.png?v=3" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="/hero.png?v=3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="app-title">DEMO</title>
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('crm-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'light') {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        }
+      } catch(e) {}
+    })();
+  </script>
+  <script>
+    (function() {
+      try {
+        function applySettings(s) {
+          if (!s) return;
+          if (s.companyName) {
+            document.title = s.companyName;
+            var tEl = document.getElementById('app-title');
+            if (tEl) tEl.innerText = s.companyName;
+          }
+          if (s.logoImage) {
+            var iconHref = s.logoImage;
+            var fav = document.getElementById('app-favicon');
+            var pFav = document.getElementById('app-favicon-png');
+            var sFav = document.getElementById('app-shortcut-icon');
+            var aFav = document.getElementById('app-apple-icon');
+            if (fav) fav.href = iconHref;
+            if (pFav) pFav.href = iconHref;
+            if (sFav) sFav.href = iconHref;
+            if (aFav) aFav.href = iconHref;
+            var allIcons = document.querySelectorAll("link[rel*='icon'], link[rel='apple-touch-icon']");
+            allIcons.forEach(function(link) { link.removeAttribute('type'); link.href = iconHref; });
+          }
+        }
+        var cached = localStorage.getItem('crmSettings');
+        if (cached) applySettings(JSON.parse(cached));
+        fetch('/api/crm-settings')
+          .then(function(r) { return r.json(); })
+          .then(function(s) {
+            if (s) {
+              localStorage.setItem('crmSettings', JSON.stringify(s));
+              applySettings(s);
+            }
+          })
+          .catch(function() {});
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- Global audio element for Asterisk WebRTC remote early media (183 Session Progress) & active calls -->
+  <audio id="remoteAudio" autoPlay playsInline style="display: none;"></audio>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

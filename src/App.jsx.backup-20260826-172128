@@ -1,0 +1,118 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useState, useCallback } from 'react';
+import Layout from './components/Layout';
+import Dashboard from './pages/Dashboard';
+import Contacts from './pages/Contacts';
+import Clients from './pages/Clients';
+import Users from './pages/Users';
+import Settings from './pages/Settings';
+import Dialer from './pages/Dialer';
+import Login from './pages/Login';
+import Details from './pages/Details';
+import Policies from './pages/Policies';
+import MISReports from './pages/MISReports';
+import Monitoring from './pages/Monitoring';
+import Reports from './pages/Reports';
+import Profile from './pages/Profile';
+
+import FollowUp from './pages/FollowUp';
+import FreeTrial from './pages/FreeTrial';
+import SalesOrder from './pages/SalesOrder';
+import Logs from './pages/Logs';
+import ChangePassword from './pages/ChangePassword';
+import Status from './pages/Status';
+import Blacklist from './pages/Blacklist';
+import Recordings from './pages/Recordings';
+import ControlTerminal from './pages/ControlTerminal';
+import HRM from './pages/HRM';
+
+import Inbox from './pages/Inbox';
+import SMSBox from './pages/SMSBox';
+import VoiceBox from './pages/VoiceBox';
+import IncomingCall from './pages/IncomingCall';
+import ActiveTime from './pages/ActiveTime';
+import WhatsAppBox from './pages/WhatsAppBox';
+
+function App() {
+  // Clear old systemRoles once to migrate to new default INITIAL_ROLES without manager forced permissions
+  useState(() => {
+    const migrationRun = localStorage.getItem('systemRoles_migrated_v2');
+    if (!migrationRun) {
+      localStorage.removeItem('systemRoles');
+      localStorage.setItem('systemRoles_migrated_v2', 'true');
+    }
+  });
+
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return sessionStorage.getItem('auth') === 'true';
+  });
+  const [loggedUser, setLoggedUser] = useState(() => {
+    const userStr = sessionStorage.getItem('loggedUser');
+    return userStr ? JSON.parse(userStr) : null;
+  });
+
+  const handleLogin = (user) => {
+    setIsAuthenticated(true);
+    sessionStorage.setItem('auth', 'true');
+    setLoggedUser(user);
+    if (user) {
+      sessionStorage.setItem('loggedUser', JSON.stringify(user));
+    }
+  };
+
+  const handleLogout = useCallback(() => {
+    setIsAuthenticated(false);
+    sessionStorage.removeItem('auth');
+    setLoggedUser(null);
+    sessionStorage.removeItem('loggedUser');
+  }, []);
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/login" element={
+          !isAuthenticated ? <Login onLogin={handleLogin} /> : <Navigate to="/" />
+        } />
+        
+        <Route path="/" element={
+          isAuthenticated ? <Layout onLogout={handleLogout} loggedUser={loggedUser} setLoggedUser={setLoggedUser} /> : <Navigate to="/login" />
+        }>
+          <Route index element={<Dashboard />} />
+          <Route path="contacts" element={<Contacts />} />
+          <Route path="clients" element={<Clients />} />
+          <Route path="users" element={<Users />} />
+
+          <Route path="followup" element={<FollowUp />} />
+          <Route path="freetrial" element={<FreeTrial />} />
+          <Route path="salesorder" element={<SalesOrder />} />
+          <Route path="details" element={<Details />} />
+          <Route path="policies" element={<Policies />} />
+          <Route path="active-time" element={<ActiveTime />} />
+          <Route path="mis-reports" element={<MISReports />} />
+          <Route path="monitoring" element={<Monitoring />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="status" element={<Status />} />
+          <Route path="logs" element={<Logs />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="blacklist" element={<Blacklist />} />
+          <Route path="recordings" element={<Recordings />} />
+          <Route path="control-terminal" element={<ControlTerminal />} />
+          <Route path="hrm" element={<HRM />} />
+          <Route path="dialer" element={<Dialer />} />
+          <Route path="change-password" element={<ChangePassword />} />
+          
+          <Route path="inbox" element={<Inbox />} />
+          <Route path="sms-box" element={<SMSBox />} />
+          <Route path="voice-box" element={<VoiceBox />} />
+          <Route path="incoming-call" element={<IncomingCall />} />
+          <Route path="whatsapp-box" element={<WhatsAppBox />} />
+          
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;
